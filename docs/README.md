@@ -8,10 +8,8 @@ Read in order. Each document assumes the ones before it.
 | 2 | [02-market-data.md](02-market-data.md) | What exactly is in each table, what may I assume about time, and how is any of it checked? |
 | 3 | [03-features.md](03-features.md) | What was knowable at a decision time, and how do I build and read a feature dataset? |
 | 4 | [04-project-history.md](04-project-history.md) | How did it get this way, and what is still broken or deferred? |
-| 5 | [05-phase-2-brief.md](05-phase-2-brief.md) | The original Phase 2 specification, archived unchanged. |
 | 6 | [06-feature-reference.md](06-feature-reference.md) | **Reference, not a sequential read.** Every feature and label one at a time: what it measures, why it exists, the exact formula, a worked example, and its measured distribution. |
-| 7 | [07-phase-3-brief.md](07-phase-3-brief.md) | The Phase 3 implementation brief: what Phase 2 settled, the checkpoints and stop gates, and the evaluation rules that are not negotiable. |
-| 8 | [08-evaluation.md](08-evaluation.md) | The Phase 3A evaluation harness: splits, baselines, metrics and reports — how the brief's rules are enforced in code rather than remembered. |
+| 8 | [08-evaluation.md](08-evaluation.md) | The Phase 3A evaluation harness: splits, baselines, metrics and reports — how the evaluation rules are enforced in code rather than remembered. |
 
 ## Shortcuts
 
@@ -32,9 +30,7 @@ value carries its reason in a parallel `__status` column.
 9 labels individually — formula, worked example, failure modes, distribution.
 
 **About to build a model?**
-[07-phase-3-brief.md — Non-negotiables](07-phase-3-brief.md#4-non-negotiables).
-Seven rules, each written because breaking it produced a wrong answer during
-Phase 2. The baseline one matters most.
+Keep the seven evaluation non-negotiables enforced in `research/` (baseline comparisons, chronological gaps, walk-forward, sample size, multiplicity). The baseline rule matters most.
 
 **About to compare a model against something?**
 [08-evaluation.md — What the harness refuses](08-evaluation.md#what-the-harness-refuses).

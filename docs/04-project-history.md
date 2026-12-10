@@ -92,8 +92,7 @@ and rows written before the fixes cannot be repaired.
 
 Baseline: `6af05b8` on `master`. Phase 2 turned Phase 1's validated data into
 an ML-ready representation: a reproducible, point-in-time-safe
-`feature_vector(t)`. The brief is archived at
-[05-phase-2-brief.md](05-phase-2-brief.md).
+`feature_vector(t)`.
 
 ### The exit criterion
 

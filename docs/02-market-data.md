@@ -187,8 +187,7 @@ same invariants. The differences are entirely temporal:
 Nothing in `ohlcv_1min` / `ohlcv_5min` / `tick_data` is computed by
 HereWeGoAgain beyond `instrument_id` resolution and timestamp normalisation.
 All analytics — realized volatility (`backtest/rv.py`), implied volatility
-(`api/utils/iv.py`), order-book wall/absorption events (`dashboard/server.py`),
-strategy signals — are computed **on read** and are never written back into the
+(`api/utils/iv.py`), strategy signals — are computed **on read** and are never written back into the
 market-data tables. Simulation outputs live in their own tables (`trades`,
 `equity_curve`, `signals`) and are not market data.
 

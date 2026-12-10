@@ -21,7 +21,7 @@ contains no fitting at all:
 ``research.dataset``    the one door to Phase 2's point-in-time datasets
 ``research.run``        a CLI that scores the baselines on a stored dataset
 
-The rules the package enforces are numbered in
-``docs/07-phase-3-brief.md`` S4, and every enforcement point names the one it
-serves. See ``docs/08-evaluation.md`` for how to use it.
+The rules the package enforces follow the Phase 3 brief S4, and every
+enforcement point names the rule it serves. See ``docs/08-evaluation.md``
+for how to use it.
 """

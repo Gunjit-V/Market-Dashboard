@@ -1,12 +1,11 @@
 # Indian Stock Market Data Platform
 
-A comprehensive algorithmic trading and market data collection platform designed for the Indian stock market. The project leverages Angel One's SmartAPI to download historical OHLCV data, real-time ticks, and instruments, and provides a powerful FastAPI backend along with a live WebSocket-powered dashboard to visualize the data.
+A comprehensive algorithmic trading and market data collection platform designed for the Indian stock market. The project leverages Angel One's SmartAPI to download historical OHLCV data, real-time ticks, and instruments, and provides a FastAPI backend along with a React frontend to visualize the data.
 
 ## 🚀 Features
 
 *   **Market Data Downloader (`downloader/`)**: Robust scripts to fetch FO instruments, daily OHLCV data, and real-time market ticks using the Angel One SmartAPI.
 *   **FastAPI Backend (`api/`)**: A high-performance RESTful API serving market data (Instruments, OHLCV, Ticks, Volatility metrics).
-*   **Live Dashboard (`dashboard/`)**: A WebSocket-enabled live dashboard that processes and visualizes real-time market data without expensive polling mechanisms.
 *   **Frontend Client (`frontend/`)**: React-based frontend client for rich data exploration and visualizations.
 *   **Database (`db/`)**: PostgreSQL integration to persist and manage vast amounts of tick and OHLCV data efficiently.
 *   **Scheduler (`scheduler/`)**: Automated job scheduling for routine data extraction and maintenance tasks.
@@ -17,7 +16,7 @@ A comprehensive algorithmic trading and market data collection platform designed
 *   **Market Data Source**: Angel One SmartAPI (`smartapi-python`)
 *   **Database**: PostgreSQL (`psycopg2`)
 *   **Real-time Communication**: WebSockets (`websocket-client`)
-*   **Frontend**: React.js (in `frontend/`), Vanilla HTML/JS (in `dashboard/`)
+*   **Frontend**: React.js (in `frontend/`)
 *   **Data Processing**: Pandas, NumPy
 
 ## 📁 Project Structure
@@ -26,7 +25,6 @@ A comprehensive algorithmic trading and market data collection platform designed
 .
 ├── api/             # FastAPI application and route definitions
 ├── backtest/        # Simulation engine and strategies
-├── dashboard/       # Simple WebSocket-powered live dashboard client & server
 ├── data/            # Local data storage and exports
 ├── db/              # Database models, schemas, and connection utilities
 ├── docs/            # Numbered in reading order; start at docs/README.md
@@ -86,20 +84,13 @@ uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
 *   **Swagger Documentation**: `http://localhost:8000/docs`
 *   **Health Check**: `http://localhost:8000/health/`
 
-### 2. Live WebSocket Dashboard
-To run the live dashboard server:
-```bash
-python dashboard/server.py
-```
-Then open `dashboard/live_dashboard.html` in your browser.
-
-### 3. Real-time Ticks Downloader
+### 2. Real-time Ticks Downloader
 To start collecting ticks from SmartAPI:
 ```bash
 python downloader/tick_downloader.py
 ```
 
-### 4. Automated 1-minute and 5-minute candles
+### 3. Automated 1-minute and 5-minute candles
 The Docker stack includes an `ohlcv-scheduler` service. During market hours
 (09:15–15:30 IST) it submits a 1-minute download on every trading minute and
 a 5-minute download on each five-minute boundary, skips configured NSE
@@ -126,7 +117,7 @@ To run it outside Docker:
 python -m scheduler.ohlcv_scheduler
 ```
 
-### 5. Automated daily instrument sync
+### 4. Automated daily instrument sync
 The Docker stack includes an `instrument-sync-scheduler` service. Once per
 trading day, at or after `INSTRUMENT_SYNC_TIME` (default `08:45` IST, before
 market open), it runs `downloader/sync_instruments.py`: re-downloads the full
@@ -154,7 +145,7 @@ To run it outside Docker:
 python -m scheduler.instrument_sync_scheduler
 ```
 
-### 6. Strategy backtesting
+### 5. Strategy backtesting
 The `backtest/` package holds the simulation engine (`backtest/engine.py`),
 realized-volatility estimators (`backtest/rv.py`, mirroring
 `frontend/src/utils/rv.ts`), and two strategies:
@@ -246,10 +237,8 @@ python -m pytest
 2.  [`docs/02-market-data.md`](docs/02-market-data.md) — canonical schemas for ticks/1m/5m, point-in-time semantics, and every validation check.
 3.  [`docs/03-features.md`](docs/03-features.md) — the market state at a decision time, the feature contract and versioning, and how to build and read a dataset.
 4.  [`docs/04-project-history.md`](docs/04-project-history.md) — what each phase changed, and every open limitation.
-5.  [`docs/05-phase-2-brief.md`](docs/05-phase-2-brief.md) — the original Phase 2 specification, archived.
-6.  [`docs/06-feature-reference.md`](docs/06-feature-reference.md) — every feature and label one at a time: formula, worked example, failure modes, distribution.
-7.  [`docs/07-phase-3-brief.md`](docs/07-phase-3-brief.md) — the Phase 3 specification: what Phase 2 settled, the checkpoints, and the rules that are not negotiable.
-8.  [`docs/08-evaluation.md`](docs/08-evaluation.md) — the evaluation harness: splits, baselines, metrics and reports.
+5.  [`docs/06-feature-reference.md`](docs/06-feature-reference.md) — every feature and label one at a time: formula, worked example, failure modes, distribution.
+6.  [`docs/08-evaluation.md`](docs/08-evaluation.md) — the evaluation harness: splits, baselines, metrics and reports.
 
 ## 🧮 Feature engineering
 
@@ -381,7 +370,7 @@ python scripts/purge_tick_data.py --keep-from 2026-09-01 --execute
 
 ## 🐳 Running with Docker
 
-You can easily run the entire stack (Database, API, Dashboard, Tick Downloader, and Frontend) using Docker Compose.
+You can easily run the entire stack (API, Tick Downloader, Schedulers, and Frontend) using Docker Compose.
 
 1.  Make sure you have [Docker](https://www.docker.com/products/docker-desktop) installed.
 2.  Ensure your `.env` file is set up with your SmartAPI and Postgres credentials.

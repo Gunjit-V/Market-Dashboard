@@ -102,12 +102,12 @@ candles in near-real-time; end-of-day backtesting is unaffected.
 
 ## Services
 
-Compose defines 7 services. In practice only the 4 schedulers run:
+Compose defines 6 services. In practice only the 4 schedulers run:
 
 - Running: `market-tick-downloader`, `market-ohlcv-scheduler`,
   `market-instrument-sync-scheduler` (08:45 daily),
   `market-retention-scheduler` (16:30 daily, keeps 7 days)
-- Usually stopped: `api-server` (:8000), `dashboard-server` (:8050),
+- Usually stopped: `api-server` (:8000),
   `react-frontend` (:5173) — these are the read path, not ingestion.
 - `my-redis` is a **stale container unrelated to this project**. Nothing in the
   codebase references Redis. Don't treat it as a broken dependency.
@@ -130,8 +130,7 @@ two runs over the same panel must agree exactly.
 `docs/` carries the design record, numbered in reading order:
 `01-architecture.md`, `02-market-data.md` (contracts + point-in-time +
 validation), `03-features.md` (market state + feature contract + datasets),
-`04-project-history.md` (phases and open limitations), `05-phase-2-brief.md`
-and `07-phase-3-brief.md` (archived specs), `06-feature-reference.md` (every
+`04-project-history.md` (phases and open limitations), `06-feature-reference.md` (every
 feature and label individually), `08-evaluation.md` (the Phase 3A evaluation
 harness and the rules it enforces). `docs/README.md` is the index. Check there
 before inferring intent from code, especially around point-in-time semantics

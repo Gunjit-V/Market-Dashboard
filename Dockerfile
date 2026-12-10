@@ -26,5 +26,5 @@ RUN pip install --no-cache-dir fastapi uvicorn
 COPY . .
 
 # The CMD will be overridden by docker-compose for each specific service
-# (api, dashboard, tick-downloader)
+# (api, tick-downloader, schedulers)
 CMD ["python", "--version"]

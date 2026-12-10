@@ -241,7 +241,7 @@ CREATE INDEX IF NOT EXISTS idx_equity_curve_strategy_paper
 ON equity_curve(strategy_id, is_paper, timestamp DESC);
 
 
--- ── 10. Notification trigger (from setup_trigger.sql) ─────────────────────────
+-- ── 10. Notification trigger ──────────────────────────────────────────────────
 
 CREATE OR REPLACE FUNCTION notify_new_tick()
 RETURNS TRIGGER AS $$

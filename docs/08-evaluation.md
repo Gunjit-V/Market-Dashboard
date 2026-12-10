@@ -20,8 +20,7 @@ So Phase 3A builds the yardstick and **nothing else**. There are no models in
 7. [What the harness refuses](#what-the-harness-refuses) — every rule, and where it is enforced
 8. [Limitations](#limitations) — what this cannot tell you
 
-The rules it enforces are numbered in
-[07-phase-3-brief.md §4](07-phase-3-brief.md#4-non-negotiables). Each one was
+The rules it enforces follow the Phase 3 brief (§4 non-negotiables). Each one was
 written because breaking it produced a wrong answer during Phase 2, and each is
 enforced in exactly one place here.
 
@@ -114,7 +113,7 @@ answers.
 `research.dataset` is the one door between Phase 2's datasets and the harness.
 It reads through `features.store.read_dataset` and resolves names through
 `features.registry`; it never touches `ohlcv_*` and never recomputes a feature
-([brief §4.7](07-phase-3-brief.md#47-inherit-phase-2s-point-in-time-machinery-do-not-rebuild-it)).
+(Phase 3 brief §4.7).
 
 A row survives only if the label and every requested feature are `valid` in the
 [Phase 2 status sense](03-features.md#feature-status). Nothing is imputed — the
@@ -153,7 +152,7 @@ baseline; a model that sets it is refused.
 
 ## Splits
 
-[Brief §4.3 and §4.4](07-phase-3-brief.md#43-split-chronologically-never-randomly)
+Phase 3 brief §4.3 and §4.4
 made structural: a leaky split is not something the harness warns about, it is
 something that **cannot be constructed**.
 
@@ -183,7 +182,7 @@ instrument and would not reproduce.
 
 ### Walk-forward
 
-A single holdout is not evidence ([§4.4](07-phase-3-brief.md#44-walk-forward-a-single-holdout-is-not-evidence)).
+A single holdout is not evidence (Phase 3 brief §4.4).
 
 ```python
 splits = walk_forward(sessions, train_sessions=20, test_sessions=5)   # rolling
@@ -204,7 +203,7 @@ an empty run would otherwise be reported as a null result.
 
 ## Baselines
 
-[Brief §4.1](07-phase-3-brief.md#41-compare-against-the-best-naive-baseline-never-a-convenient-one)
+Phase 3 brief §4.1
 is the rule Phase 2 broke twice — once by a subagent that had been warned about
 it in writing. A rule that lives in a reviewer's head gets skipped, so every
 baseline here is a `Predictor`, fitted and scored by the same code path as a
@@ -267,7 +266,7 @@ n=50 a worthless model scores 55% or better a quarter of the time.
 ### Error and ranking, never one alone
 
 `regression_metrics` returns RMSE *and* Pearson's r *and* the signed bias
-together, because [§4.2](07-phase-3-brief.md#42-report-ranking-and-error-separately-always)
+together, because Phase 3 brief §4.2
 is not advisory. On single sessions in Phase 2 a volatility model beat
 persistence on RMSE by 53–67% while its correlation was **negative** — it won by
 shrinking toward a sane level, not by ranking turbulent periods above calm ones.
@@ -297,7 +296,7 @@ constant series does not have zero variance in floating point: sixty copies of
 0.1981
 ```
 
-[§4.5](07-phase-3-brief.md#45-respect-the-sample-size-arithmetic) requires every
+Phase 3 brief §4.5 requires every
 accuracy claim to state this, so that "the model did not beat the baseline" can
 be read as either "there is no edge" or "this window could never have seen one".
 The brief's table quotes 782 / 4,898 / 19,598 / 78,398 rows for edges of 5 / 2 /
@@ -324,7 +323,7 @@ asks for that count explicitly rather than inferring it.
 
 Either pre-register a primary hypothesis, in which case its threshold stays at
 α, or accept the Bonferroni-adjusted one
-([§4.6](07-phase-3-brief.md#46-count-your-hypotheses)).
+(Phase 3 brief §4.6).
 
 ---
 
@@ -421,7 +420,7 @@ covered by tests.
 Nothing in `research/` reads a clock, a database, a network or an unseeded
 random source. The same panel and the same splits produce byte-identical
 `render()` output and identical `describe()` dictionaries — asserted, not
-assumed ([gate 8](07-phase-3-brief.md#10-acceptance-gates-for-phase-3-overall)).
+assumed (Phase 3 brief gate 8).
 
 A predictor's `params` are recorded in every result, so a Phase 3B model with a
 random seed records that seed in the report itself rather than in someone's
@@ -471,6 +470,6 @@ the gap on its own.
 one timeframe. Cross-sectional work would need a different object.
 
 **No models, deliberately.** Phase 3B is gated on explicit approval of this
-checkpoint ([brief §3](07-phase-3-brief.md#3-structure--three-checkpoints-two-stop-gates)).
+checkpoint (Phase 3 brief §3).
 When it arrives, it plugs into `Predictor` and inherits every refusal above
 without a line of new enforcement.

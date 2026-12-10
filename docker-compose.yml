@@ -19,22 +19,6 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
-  dashboard-server:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: market-dashboard
-    restart: always
-    command: python dashboard/server.py
-    env_file:
-      - .env
-    environment:
-      - DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@host.docker.internal:${DB_PORT:-5432}/${DB_NAME}
-    ports:
-      - "8050:8050"
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-
   tick-downloader:
     build:
       context: .

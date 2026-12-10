@@ -23,7 +23,6 @@ no service-to-service RPC — the database *is* the integration point.
 | Tick downloader | `downloader/tick_downloader.py` | Holds an Angel One `SmartWebSocketV2` SNAP_QUOTE subscription for the session and batch-inserts snapshots into `tick_data`. |
 | Retention scheduler | `scheduler/retention_scheduler.py` | Daily at `RETENTION_RUN_TIME` (default 16:30 IST): archive ticks older than `TICK_RETENTION_DAYS` (default 7) to compressed Parquet, verify, then delete them from `tick_data`. |
 | REST API | `api/main.py` (FastAPI, port 8000) | Read endpoints for instruments, OHLCV, ticks, volatility, download status, strategies, data quality; two write endpoints behind `X-API-Key`. |
-| Live dashboard | `dashboard/server.py` (FastAPI, port 8050) | Order-book/L2 dashboard. Pushes over a WebSocket, woken by PostgreSQL `LISTEN/NOTIFY` on `tick_update` rather than polling. |
 | React frontend | `frontend/` (Vite, port 5173) | Dashboard, OHLCV chart, volatility and strategies pages. |
 
 Configuration is entirely environment variables, loaded with `python-dotenv`
@@ -43,12 +42,12 @@ live in `db/migrations/`.
 
 ### Services in practice
 
-Compose defines 7 services. In practice only the 4 schedulers run continuously:
+Compose defines 6 services. In practice only the 4 schedulers run continuously:
 
 - **Running:** `market-tick-downloader`, `market-ohlcv-scheduler`,
   `market-instrument-sync-scheduler` (08:45 daily),
   `market-retention-scheduler` (16:30 daily, keeps 7 days of ticks)
-- **Usually stopped:** `api-server` (:8000), `dashboard-server` (:8050),
+- **Usually stopped:** `api-server` (:8000),
   `react-frontend` (:5173) — these are the read path, not ingestion.
 - `my-redis` is a **stale container unrelated to this project**. Nothing in the
   codebase references Redis. Do not treat it as a broken dependency.
@@ -83,7 +82,6 @@ flowchart LR
 
     subgraph Consumers
         API["api/main.py<br/>FastAPI :8000"]
-        DASH["dashboard/server.py<br/>WebSocket :8050"]
         BT["backtest/ engine<br/>+ strategies"]
         QUAL["marketdata/report.py<br/>quality report"]
         FEAT["features/ engine<br/>+ dataset builder"]
@@ -99,7 +97,6 @@ flowchart LR
     INSTR -.instrument_id.-> OHLCV & TICK
 
     O1 & O5 & TD & INSTR & LOG --> API --> FE
-    TD -->|LISTEN/NOTIFY tick_update| DASH
     O5 --> BT --> SIM --> API
     O1 & O5 & TD --> QUAL --> API
     O1 & O5 --> FEAT --> PQ
@@ -118,9 +115,8 @@ Notable properties of the existing flow:
 * **No transformation layer.** Bars are written exactly as the API returns
   them, apart from timestamp normalisation. Tick prices are divided by 100
   (the feed sends paise); no other arithmetic is applied on ingest.
-* **The only push path** is `tick_data` → PostgreSQL trigger `notify_new_tick`
-  → `pg_notify('new_tick')` / explicit `NOTIFY tick_update` → dashboard
-  WebSocket.
+* **The only push trigger** is `tick_data` → PostgreSQL trigger `notify_new_tick`
+  → `pg_notify('new_tick')`.
 
 ---
 
